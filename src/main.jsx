@@ -12,6 +12,7 @@ import JobDetails from "./pages/JobDetails.jsx";
 import Profile from "./pages/Profile.jsx";
 import MyJobs from "./pages/MyJobs.jsx";
 import Employer from "./pages/Employer.jsx";
+import NotFound from "./pages/404.jsx";
 
 const router = createBrowserRouter([
   {
@@ -50,7 +51,7 @@ const router = createBrowserRouter([
   },
   {
     path: "*",
-    element: <App />,
+    element: <NotFound />,
   },
 ]);
 
