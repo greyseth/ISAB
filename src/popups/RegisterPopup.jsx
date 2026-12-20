@@ -111,6 +111,32 @@ export default function RegisterPopup({ params }) {
           </>
         ) : (
           <>
+            <div
+              style={{
+                width: "100%",
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr",
+                gap: ".5rem",
+                marginBottom: ".5rem",
+              }}
+            >
+              <input
+                type="text"
+                placeholder="First name"
+                value={inputs.first_name ?? ""}
+                onChange={(e) =>
+                  setInputs({ ...inputs, first_name: e.target.value })
+                }
+              />
+              <input
+                type="text"
+                placeholder="Last name"
+                value={inputs.last_name ?? ""}
+                onChange={(e) =>
+                  setInputs({ ...inputs, last_name: e.target.value })
+                }
+              />
+            </div>
             <input
               type="text"
               placeholder="Email"

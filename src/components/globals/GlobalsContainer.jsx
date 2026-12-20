@@ -27,7 +27,10 @@ export default function GlobalsContainer() {
           width: "fit-content",
           minWidth: "400px",
         });
-      else setLoginData(verif);
+      else {
+        setLoginData(verif);
+        navigate("/explore");
+      }
     }
 
     if (!window.localStorage.getItem("auth_token")) navigate("/");

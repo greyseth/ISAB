@@ -129,7 +129,7 @@ export default function JobDetails() {
         .job-details-page {
           padding: 1.25rem 2rem;
           color: #111;
-          background: white;
+          background-color: white;
         }
 
         .job-back {
