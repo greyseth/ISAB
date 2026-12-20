@@ -45,7 +45,7 @@ export default function Header() {
         className="pfp"
         src={
           loginData?.picture
-            ? "http://localhost:3001/img/" + loginData.picture
+            ? import.meta.env.VITE_APIHOST + loginData.picture
             : guestIcon
         }
       />

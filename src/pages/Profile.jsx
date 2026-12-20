@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import request from "../util/api.js";
 
-const API_BASE = "http://localhost:3001";
+const API_BASE = import.meta.VITE_APIHOST;
 
 const profileSections = [
   { id: "personal", label: "Personal Details", icon: "♟" },

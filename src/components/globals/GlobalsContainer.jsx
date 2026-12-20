@@ -24,6 +24,8 @@ export default function GlobalsContainer() {
           elements: <ErrorPopup />,
           title: "Failed to validate identity",
           msg: "Some features may not work correctly",
+          width: "fit-content",
+          minWidth: "400px",
         });
       else setLoginData(verif);
     }
