@@ -61,7 +61,7 @@ export default function JobDetails() {
 
       if (response && !response.error) {
         setJob(response);
-        if (response.has_applied) setApplicationSubmitted(true);
+        if (parseInt(response.has_applied)) setApplicationSubmitted(true);
       } else {
         setError(
           response?.error?.details ||
