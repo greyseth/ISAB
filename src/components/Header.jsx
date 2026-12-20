@@ -1,5 +1,5 @@
 import "../assets/css/components/header.css";
-import uinLogo from "../assets/img/uinLogo.png";
+import uinLogo from "../assets/img/uinlogo.png";
 import testPfp from "../assets/img/tigrdop.jpg";
 import guestIcon from "../assets/img/icons/icon_account.svg";
 import { useContext } from "react";
