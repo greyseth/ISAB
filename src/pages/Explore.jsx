@@ -374,11 +374,11 @@ export default function Explore() {
                 <div className="explore-job-actions">
                   <button
                     type="button"
-                    disabled={job.has_applied || applyingJob === job.id_job}
+                    disabled={parseInt(job.has_applied) || applyingJob === job.id_job}
                     onClick={(event) => {
                       event.stopPropagation();
 
-                      if (!job.has_applied) {
+                      if (!parseInt(job.has_applied)) {
                         handleApply(job.id_job);
                       }
                     }}
