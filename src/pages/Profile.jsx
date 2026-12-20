@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import request from "../util/api.js";
 
-const API_BASE = import.meta.VITE_APIHOST;
-
 const profileSections = [
   { id: "personal", label: "Personal Details", icon: "♟" },
   { id: "education", label: "Education History", icon: "◆" },
@@ -157,7 +155,7 @@ export default function Profile() {
   );
 
   const profilePictureUrl = picture
-    ? `${API_BASE}/img/${encodeURIComponent(picture)}`
+    ? `${import.meta.env.VITE_APIHOST}/img/${encodeURIComponent(picture)}`
     : null;
 
   return (

@@ -1,6 +1,7 @@
 import { useContext, useState } from "react";
 import "../assets/css/components/popups/schedule-popup.css";
 import { PopupContext } from "../providers/PopupProvider";
+import { useEffect } from "react";
 
 // Usage:
 //
@@ -46,7 +47,9 @@ function formatHour(hhmm) {
   const [h, m] = hhmm.split(":").map(Number);
   const suffix = h >= 12 ? "pm" : "am";
   const hour = h % 12 === 0 ? 12 : h % 12;
-  return m === 0 ? `${hour}${suffix}` : `${hour}:${String(m).padStart(2, "0")}${suffix}`;
+  return m === 0
+    ? `${hour}${suffix}`
+    : `${hour}:${String(m).padStart(2, "0")}${suffix}`;
 }
 
 // "10:00 - 12:00" -> "10am - 12pm"
@@ -78,28 +81,34 @@ export default function SchedulePopup({ params }) {
   };
 
   const addTime = () => {
-    if (!draft.start || !draft.end) return setError("Choose a start and end time.");
+    if (!draft.start || !draft.end)
+      return setError("Choose a start and end time.");
 
     const start = toMinutes(draft.start);
     const end = toMinutes(draft.end);
-    if (end <= start) return setError("The end time must be after the start time.");
+    if (end <= start)
+      return setError("The end time must be after the start time.");
 
     const overlaps = schedule.some((s) => {
       if (s.day !== addingDay) return false;
       const [sStart, sEnd] = s.time.split("-").map(toMinutes);
       return start < sEnd && end > sStart;
     });
-    if (overlaps) return setError("This overlaps with a time you already added.");
+    if (overlaps)
+      return setError("This overlaps with a time you already added.");
 
     setSchedule((s) => [
       ...s,
-      { day: addingDay, time: `${draft.start} - ${draft.end}`, status: draft.status },
+      {
+        day: addingDay,
+        time: `${draft.start} - ${draft.end}`,
+        status: draft.status,
+      },
     ]);
     setAddingDay(null);
   };
 
-  const removeTime = (item) =>
-    setSchedule((s) => s.filter((x) => x !== item));
+  const removeTime = (item) => setSchedule((s) => s.filter((x) => x !== item));
 
   const submit = () => {
     if (onSubmit) onSubmit(schedule);
@@ -119,7 +128,11 @@ export default function SchedulePopup({ params }) {
             {DAYS.map((day) => {
               const items = schedule
                 .filter((s) => s.day?.toLowerCase() === day)
-                .sort((a, b) => toMinutes(a.time.split("-")[0]) - toMinutes(b.time.split("-")[0]));
+                .sort(
+                  (a, b) =>
+                    toMinutes(a.time.split("-")[0]) -
+                    toMinutes(b.time.split("-")[0]),
+                );
 
               return (
                 <div className="schedule-row" key={day}>
@@ -165,7 +178,9 @@ export default function SchedulePopup({ params }) {
                           className="nostyle"
                           aria-label="Start time"
                           value={draft.start}
-                          onChange={(e) => setDraft({ ...draft, start: e.target.value })}
+                          onChange={(e) =>
+                            setDraft({ ...draft, start: e.target.value })
+                          }
                         />
                         <span>-</span>
                         <input
@@ -173,7 +188,9 @@ export default function SchedulePopup({ params }) {
                           className="nostyle"
                           aria-label="End time"
                           value={draft.end}
-                          onChange={(e) => setDraft({ ...draft, end: e.target.value })}
+                          onChange={(e) =>
+                            setDraft({ ...draft, end: e.target.value })
+                          }
                         />
 
                         {STATUSES.map((s) => (
@@ -185,11 +202,17 @@ export default function SchedulePopup({ params }) {
                             className={`schedule-dot status-${s.value} ${
                               draft.status === s.value ? "selected" : ""
                             }`}
-                            onClick={() => setDraft({ ...draft, status: s.value })}
+                            onClick={() =>
+                              setDraft({ ...draft, status: s.value })
+                            }
                           />
                         ))}
 
-                        <button type="button" className="schedule-small" onClick={addTime}>
+                        <button
+                          type="button"
+                          className="schedule-small"
+                          onClick={addTime}
+                        >
                           Add
                         </button>
                         <button
@@ -200,7 +223,9 @@ export default function SchedulePopup({ params }) {
                           Cancel
                         </button>
 
-                        {error ? <p className="schedule-error">{error}</p> : null}
+                        {error ? (
+                          <p className="schedule-error">{error}</p>
+                        ) : null}
                       </div>
                     ) : null}
                   </div>

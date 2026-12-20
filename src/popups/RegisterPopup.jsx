@@ -58,7 +58,7 @@ export default function RegisterPopup({ params }) {
       onClose:
         type === "student"
           ? () => navigate("/accountsetup")
-          : () => navigate("/dashboard"),
+          : () => navigate("/employer"),
     });
   };
 

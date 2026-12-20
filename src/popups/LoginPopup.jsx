@@ -52,7 +52,7 @@ export default function LoginPopup({ params }) {
       elements: <SuccessPopup />,
       width: "fit-content",
       minWidth: "0px",
-      onclose: () => navigate("/explore"),
+      onClose: () => navigate(type === "student" ? "/explore" : "/employer"),
     });
   };
 

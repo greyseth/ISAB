@@ -60,7 +60,11 @@ export default function Applicants({
     });
 
   const showError = (title, msg) =>
-    setPopup({ title, elements: <ErrorPopup params={{ msg }} />, ...popupSize });
+    setPopup({
+      title,
+      elements: <ErrorPopup params={{ msg }} />,
+      ...popupSize,
+    });
 
   // Accepting also stops the job from taking new applications, so ask first.
   // Only possible when the API sends the application id.
@@ -94,7 +98,10 @@ export default function Applicants({
       `/company/application/accept/${a.id_application}`,
     );
     if (res?.error)
-      return showError("Couldn't accept the applicant", "Something went wrong. Please try again.");
+      return showError(
+        "Couldn't accept the applicant",
+        "Something went wrong. Please try again.",
+      );
 
     await onAccepted();
     setPopup({});
@@ -118,9 +125,15 @@ export default function Applicants({
       ...popupSize,
     });
 
-    const res = await request("GET", `/user/profile/schedule/${a.id_applicant}`);
+    const res = await request(
+      "GET",
+      `/user/profile/schedule/${a.id_applicant}`,
+    );
     if (!Array.isArray(res))
-      return showError("Couldn't load the schedule", "Something went wrong while loading it.");
+      return showError(
+        "Couldn't load the schedule",
+        "Something went wrong while loading it.",
+      );
 
     setPopup({
       hideHeader: true,
@@ -129,7 +142,8 @@ export default function Applicants({
         <SchedulePopup
           params={{
             title: `${a.applicant_name}'s Schedule`,
-            subtitle: "The times this applicant is available and not available.",
+            subtitle:
+              "The times this applicant is available and not available.",
             startData: res,
             editable: false,
           }}
@@ -157,7 +171,10 @@ export default function Applicants({
 
       <label className="sort-row">
         Sort by Job
-        <select value={jobFilter} onChange={(e) => setJobFilter(e.target.value)}>
+        <select
+          value={jobFilter}
+          onChange={(e) => setJobFilter(e.target.value)}
+        >
           <option value="all">All Jobs</option>
           {jobs.map(([id, role]) => (
             <option key={id} value={String(id)}>
@@ -196,7 +213,9 @@ export default function Applicants({
                 <p>
                   Applied for <b>{a.role}</b> ({a.work_type})
                 </p>
-                <p className="muted">Applied on {formatDateTime(a.applied_date)}</p>
+                <p className="muted">
+                  Applied on {formatDateTime(a.applied_date)}
+                </p>
                 {a.accepted ? <p className="accepted-tag">Accepted</p> : null}
               </div>
 
@@ -218,13 +237,18 @@ export default function Applicants({
               </div>
 
               <div className="applicant-bottom">
-                {!isRejected(a) && !a.accepted && a.id_application !== undefined ? (
+                {!isRejected(a) &&
+                !a.accepted &&
+                a.id_application !== undefined ? (
                   <button type="button" onClick={() => confirmAccept(a)}>
                     Accept
                   </button>
                 ) : null}
                 {isRejected(a) ? (
-                  <button type="button" onClick={() => setFlag("rejected", a, false)}>
+                  <button
+                    type="button"
+                    onClick={() => setFlag("rejected", a, false)}
+                  >
                     Restore
                   </button>
                 ) : (

@@ -4,10 +4,11 @@ import testPfp from "../assets/img/tigrdop.jpg";
 import guestIcon from "../assets/img/icons/icon_account.svg";
 import { useContext } from "react";
 import { LoginContext } from "../providers/LoginProvider";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 export default function Header() {
   const { loginData, setLoginData } = useContext(LoginContext);
+  const location = useLocation();
   const navigate = useNavigate();
 
   const navItems = [
@@ -34,7 +35,15 @@ export default function Header() {
 
       <div className="navbar-container">
         {navItems.map((n, i) => (
-          <Link key={i} to={n.route} style={{ textDecoration: "none" }}>
+          <Link
+            key={i}
+            to={n.route}
+            style={{
+              textDecoration: "none",
+              fontWeight:
+                location.pathname.toLowerCase() === n.route ? "bold" : "normal",
+            }}
+          >
             {n.label}
           </Link>
         ))}
