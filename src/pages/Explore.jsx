@@ -383,7 +383,7 @@ export default function Explore() {
                       }
                     }}
                   >
-                    {job.has_applied
+                    {parseInt(job.has_applied)
                       ? "Already Applied"
                       : applyingJob === job.id_job
                         ? "Applying..."
