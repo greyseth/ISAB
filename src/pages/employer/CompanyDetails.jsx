@@ -8,8 +8,6 @@ import { toInputDate } from "./helpers";
 
 const popupSize = { width: "fit-content", minWidth: "0px" };
 
-// Company details form. The API can only create a company (no editing yet), so
-// once the company exists its details are shown read-only.
 export default function CompanyDetails({ company, onSaved }) {
   const { setPopup } = useContext(PopupContext);
   const [form, setForm] = useState(

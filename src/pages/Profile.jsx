@@ -714,7 +714,7 @@ export default function Profile() {
                   )}
 
                   <div className="profile-save-actions">
-                    <button type="submit" disabled={saving}>
+                    <button type="submit" className="h-prim" disabled={saving}>
                       {saving ? "Saving..." : "Save Details"}
                     </button>
                   </div>
