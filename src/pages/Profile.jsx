@@ -184,22 +184,12 @@ export default function Profile() {
     setError("");
     setSaveMessage("");
 
-    // The current student profile endpoint accepts multipart/form-data.
-    // Its API contract requires a profile image alongside the editable fields.
-    if (!selectedPicture) {
-      setError(
-        "Please choose a profile picture before saving. The current API requires a profile file.",
-      );
-      setSaving(false);
-      return;
-    }
-
     const formData = new FormData();
     formData.append("email", editDetails.email);
     formData.append("address", editDetails.address);
     formData.append("description", editDetails.description);
     formData.append("date_of_birth", editDetails.date_of_birth);
-    formData.append("profile", selectedPicture);
+    if (selectedPicture) formData.append("profile", selectedPicture);
 
     try {
       const token = window.localStorage.getItem("auth_token");

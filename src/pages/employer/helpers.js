@@ -12,7 +12,7 @@ export const formatSalary = (salary) =>
 export function formatDateTime(value) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "";
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} at ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
 
 // -> "yyyy-mm-dd", the format date inputs use
@@ -35,7 +35,9 @@ const storageKey = (id_company) => `isab_applicants_${id_company}`;
 
 export function loadStatuses(id_company) {
   try {
-    const saved = JSON.parse(window.localStorage.getItem(storageKey(id_company)));
+    const saved = JSON.parse(
+      window.localStorage.getItem(storageKey(id_company)),
+    );
     return { read: saved?.read ?? {}, rejected: saved?.rejected ?? {} };
   } catch {
     return emptyStatuses;
@@ -44,7 +46,10 @@ export function loadStatuses(id_company) {
 
 export function saveStatuses(id_company, statuses) {
   try {
-    window.localStorage.setItem(storageKey(id_company), JSON.stringify(statuses));
+    window.localStorage.setItem(
+      storageKey(id_company),
+      JSON.stringify(statuses),
+    );
   } catch {
     // storage full or blocked: the statuses just won't persist
   }

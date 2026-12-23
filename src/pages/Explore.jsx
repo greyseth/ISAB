@@ -23,8 +23,6 @@ function formatPostedDate(date) {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
   });
 }
 
@@ -374,7 +372,9 @@ export default function Explore() {
                 <div className="explore-job-actions">
                   <button
                     type="button"
-                    disabled={parseInt(job.has_applied) || applyingJob === job.id_job}
+                    disabled={
+                      parseInt(job.has_applied) || applyingJob === job.id_job
+                    }
                     onClick={(event) => {
                       event.stopPropagation();
 

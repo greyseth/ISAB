@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "../assets/css/pages/employer.css";
 import request from "../util/api";
 import { yearOf } from "../pages/employer/helpers";
+import accountIcon from "../assets/img/icons/icon_account.svg";
 
 // Shows the contact details and resume of an applicant.
 // Usage:
@@ -43,11 +44,21 @@ export default function ResumePopup({ params }) {
       ) : null}
 
       {!resume ? (
-        <p className="resume-message">This applicant hasn't added a resume yet.</p>
+        <p className="resume-message">
+          This applicant hasn't added a resume yet.
+        </p>
       ) : (
         <>
           <section>
             <h3>About</h3>
+            <img
+              src={
+                resume.picture
+                  ? `${import.meta.env.VITE_APIHOST}/img/${resume.picture}`
+                  : accountIcon
+              }
+              className="pfp"
+            />
             {resume.personal_email ? <p>{resume.personal_email}</p> : null}
             {resume.address ? <p>{resume.address}</p> : null}
             {resume.description ? <p>{resume.description}</p> : null}
@@ -62,7 +73,8 @@ export default function ResumePopup({ params }) {
                   <b>{e.institution}</b> ({e.level})
                 </p>
                 <p className="resume-sub">
-                  {yearOf(e.start_date)} - {e.end_date ? yearOf(e.end_date) : "Present"}
+                  {yearOf(e.start_date)} -{" "}
+                  {e.end_date ? yearOf(e.end_date) : "Present"}
                 </p>
               </div>
             ))}
@@ -70,7 +82,9 @@ export default function ResumePopup({ params }) {
 
           <section>
             <h3>Work Experience</h3>
-            {resume.experience.length < 1 ? <p>No work experience added.</p> : null}
+            {resume.experience.length < 1 ? (
+              <p>No work experience added.</p>
+            ) : null}
             {resume.experience.map((e, i) => (
               <div className="resume-item" key={i}>
                 <p>
@@ -79,7 +93,8 @@ export default function ResumePopup({ params }) {
                 <p>{e.role}</p>
                 <p className="resume-sub">
                   {e.location ? `${e.location} · ` : ""}
-                  {yearOf(e.start_date)} - {e.end_date ? yearOf(e.end_date) : "Present"}
+                  {yearOf(e.start_date)} -{" "}
+                  {e.end_date ? yearOf(e.end_date) : "Present"}
                 </p>
                 {e.description ? <p>{e.description}</p> : null}
                 {e.skills?.length > 0 ? (

@@ -119,10 +119,7 @@ export default function CompanyDetails({ company, onSaved }) {
     <>
       <h1>Company Details</h1>
       {saved ? (
-        <p className="employer-note">
-          Your company details have been saved. Editing them isn't available
-          yet.
-        </p>
+        <p className="employer-note">Your company details have been saved.</p>
       ) : null}
 
       <fieldset className="employer-fieldset">

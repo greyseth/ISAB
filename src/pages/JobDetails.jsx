@@ -53,6 +53,12 @@ export default function JobDetails() {
 
     async function loadJob() {
       setLoading(true);
+      setPopup({
+        elements: <LoadingPopup />,
+        hideHeader: true,
+        width: "fit-content",
+        minWidth: "0px",
+      });
       setError("");
 
       const response = await request("GET", `/job/${id_job}`);
@@ -70,6 +76,7 @@ export default function JobDetails() {
         );
       }
 
+      setPopup({});
       setLoading(false);
     }
 
