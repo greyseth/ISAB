@@ -87,6 +87,16 @@ export default function Profile() {
   const [profile, setProfile] = useState(null);
   const [resume, setResume] = useState(null);
   const [picture, setPicture] = useState(null);
+  const [selectedPicture, setSelectedPicture] = useState(null);
+  const [picturePreview, setPicturePreview] = useState(null);
+  const [editDetails, setEditDetails] = useState({
+    email: "",
+    address: "",
+    description: "",
+    date_of_birth: "",
+  });
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -116,10 +126,20 @@ export default function Profile() {
 
       if (resumeResponse && !resumeResponse.error) {
         setResume(resumeResponse);
+        setEditDetails({
+          email: resumeResponse.personal_email || profileResponse?.email || "",
+          address: resumeResponse.address || "",
+          description: resumeResponse.description || "",
+          date_of_birth: resumeResponse.date_of_birth
+            ? String(resumeResponse.date_of_birth).slice(0, 10)
+            : "",
+        });
       }
 
       if (pictureResponse && !pictureResponse.error) {
-        setPicture(pictureResponse.picture || null);
+        setPicture(pictureResponse.picture || resumeResponse?.picture || null);
+      } else if (resumeResponse && !resumeResponse.error) {
+        setPicture(resumeResponse.picture || null);
       }
 
       setLoading(false);
@@ -135,6 +155,102 @@ export default function Profile() {
   function handleLogout() {
     window.localStorage.removeItem("auth_token");
     navigate("/", { replace: true });
+  }
+
+  function handleDetailChange(event) {
+    const { name, value } = event.target;
+    setEditDetails((current) => ({ ...current, [name]: value }));
+    setSaveMessage("");
+  }
+
+  function handlePictureChange(event) {
+    const file = event.target.files?.[0] || null;
+    setSelectedPicture(file);
+    setSaveMessage("");
+
+    if (picturePreview) URL.revokeObjectURL(picturePreview);
+    setPicturePreview(file ? URL.createObjectURL(file) : null);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (picturePreview) URL.revokeObjectURL(picturePreview);
+    };
+  }, [picturePreview]);
+
+  async function handleSaveDetails(event) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setSaveMessage("");
+
+    // The current student profile endpoint accepts multipart/form-data.
+    // Its API contract requires a profile image alongside the editable fields.
+    if (!selectedPicture) {
+      setError(
+        "Please choose a profile picture before saving. The current API requires a profile file.",
+      );
+      setSaving(false);
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("email", editDetails.email);
+    formData.append("address", editDetails.address);
+    formData.append("description", editDetails.description);
+    formData.append("date_of_birth", editDetails.date_of_birth);
+    formData.append("profile", selectedPicture);
+
+    try {
+      const token = window.localStorage.getItem("auth_token");
+      const response = await fetch(
+        `${import.meta.env.VITE_APIHOST}/user/profile`,
+        {
+          method: "PUT",
+          headers: {
+            authorization: token ? `Bearer ${token}` : "",
+            accept: "application/json",
+          },
+          body: formData,
+        },
+      );
+
+      if (!response.ok) {
+        let responseBody = null;
+        try {
+          responseBody = await response.json();
+        } catch {
+          // The API may return an empty status response.
+        }
+
+        throw new Error(
+          getErrorMessage(
+            responseBody,
+            `Unable to save your details (HTTP ${response.status}).`,
+          ),
+        );
+      }
+
+      const pictureResponse = await request("GET", "/user/profile/validate");
+      if (pictureResponse && !pictureResponse.error) {
+        setPicture(pictureResponse.picture || null);
+      }
+
+      setSelectedPicture(null);
+      setPicturePreview(null);
+      setResume((current) => ({
+        ...current,
+        personal_email: editDetails.email,
+        address: editDetails.address,
+        description: editDetails.description,
+        date_of_birth: editDetails.date_of_birth,
+      }));
+      setSaveMessage("Your profile details have been saved.");
+    } catch (saveError) {
+      setError(saveError.message || "Unable to save your details.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   const experiences = Array.isArray(resume?.experience)
@@ -360,6 +476,64 @@ export default function Profile() {
           font-size: 0.72rem;
         }
 
+        .profile-fields input,
+        .profile-fields textarea,
+        .profile-description-input {
+          display: block;
+          width: 100%;
+          min-width: 0;
+          padding: 0.45rem 0.55rem;
+          border: 1px solid var(--secondary-col);
+          border-radius: 8px;
+          background: #fff;
+          color: #111;
+          font: inherit;
+          font-size: 0.78rem;
+          resize: vertical;
+        }
+
+        .profile-fields input {
+          min-height: 34px;
+        }
+
+        .profile-description-input {
+          min-height: 90px;
+        }
+
+        .profile-picture-upload {
+          color: var(--primary-col);
+          font-size: 0.7rem;
+          cursor: pointer;
+          text-align: center;
+          text-decoration: underline;
+        }
+
+        .profile-picture-upload input {
+          display: block;
+          width: 100%;
+          max-width: 130px;
+          margin-top: 0.3rem;
+          color: #777;
+          font-size: 0.65rem;
+        }
+
+        .profile-save-actions {
+          display: flex;
+          justify-content: flex-end;
+          margin-top: 0.8rem;
+        }
+
+        .profile-save-actions button:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+
+        .profile-save-success {
+          margin-top: 0.6rem;
+          color: var(--primary-col);
+          font-size: 0.8rem;
+        }
+
         .profile-loading,
         .profile-error {
           padding: 1rem;
@@ -448,21 +622,29 @@ export default function Profile() {
           ) : (
             <div className="profile-content">
               {activeSection === "personal" && (
-                <>
+                <form
+                  className="profile-edit-form"
+                  onSubmit={handleSaveDetails}
+                >
                   <div className="profile-personal-top">
                     <div className="profile-picture-area">
-                      {profilePictureUrl ? (
+                      {picturePreview || profilePictureUrl ? (
                         <img
                           className="profile-picture"
-                          src={profilePictureUrl}
+                          src={picturePreview || profilePictureUrl}
                           alt="Profile"
                         />
                       ) : (
                         <div className="profile-picture" />
                       )}
-                      <span className="profile-picture-caption">
-                        Profile Picture
-                      </span>
+                      <label className="profile-picture-upload">
+                        Change Picture
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handlePictureChange}
+                        />
+                      </label>
                     </div>
 
                     <div className="profile-fields">
@@ -474,32 +656,69 @@ export default function Profile() {
                         label="Last Name"
                         value={profile?.last_name}
                       />
-                      <ProfileValue
-                        label="Email Address"
-                        value={profile?.email}
-                      />
+                      <div className="profile-field full">
+                        <label htmlFor="profile-email">Email Address</label>
+                        <input
+                          id="profile-email"
+                          name="email"
+                          type="email"
+                          value={editDetails.email}
+                          onChange={handleDetailChange}
+                          required
+                        />
+                      </div>
                       <ProfileValue
                         label="Phone Number"
                         value={profile?.phone}
                       />
-                      <ProfileValue
-                        label="Date of Birth"
-                        value={formatDate(resume?.date_of_birth)}
-                        multiline
-                      />
-                      <ProfileValue
-                        label="Address"
-                        value={resume?.address}
-                        multiline
-                      />
+                      <div className="profile-field">
+                        <label htmlFor="profile-dob">Date of Birth</label>
+                        <input
+                          id="profile-dob"
+                          name="date_of_birth"
+                          type="date"
+                          value={editDetails.date_of_birth}
+                          onChange={handleDetailChange}
+                          required
+                        />
+                      </div>
+                      <div className="profile-field full">
+                        <label htmlFor="profile-address">Address</label>
+                        <textarea
+                          id="profile-address"
+                          name="address"
+                          value={editDetails.address}
+                          onChange={handleDetailChange}
+                          rows={3}
+                          required
+                        />
+                      </div>
                     </div>
                   </div>
 
                   <h2 className="profile-section-title">Your Skillset</h2>
-                  <div className="profile-value profile-multiline">
-                    {resume?.description || "No personal description provided."}
+                  <textarea
+                    className="profile-value profile-multiline profile-description-input"
+                    name="description"
+                    aria-label="Your skillset"
+                    placeholder="Describe what you can do"
+                    value={editDetails.description}
+                    onChange={handleDetailChange}
+                    rows={4}
+                    required
+                  />
+
+                  {error && <p className="profile-error">{error}</p>}
+                  {saveMessage && (
+                    <p className="profile-save-success">{saveMessage}</p>
+                  )}
+
+                  <div className="profile-save-actions">
+                    <button type="submit" disabled={saving}>
+                      {saving ? "Saving..." : "Save Details"}
+                    </button>
                   </div>
-                </>
+                </form>
               )}
 
               {activeSection === "education" && (

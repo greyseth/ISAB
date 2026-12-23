@@ -8,12 +8,13 @@ import { LoginContext } from "../../providers/LoginProvider";
 import { useEffect } from "react";
 import request from "../../util/api";
 import ErrorPopup from "../../popups/ErrorPopup";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export default function GlobalsContainer() {
   const { popup, setPopup } = useContext(PopupContext);
   const { loginData, setLoginData } = useContext(LoginContext);
 
+  const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -29,7 +30,7 @@ export default function GlobalsContainer() {
         });
       else {
         setLoginData(verif);
-        navigate("/explore");
+        if (location.pathname === "/") navigate("/explore");
       }
     }
 
