@@ -15,14 +15,17 @@ export default function Header() {
     {
       label: "Explore",
       route: "/explore",
+      student: true,
     },
     {
       label: "My Jobs",
       route: "/myjobs",
+      student: true,
     },
     {
       label: "For Employers",
       route: "/employer",
+      student: false,
     },
   ];
 
@@ -33,31 +36,39 @@ export default function Header() {
 
       <div className="flex-fullgap"></div>
 
-      <div className="navbar-container">
-        {navItems.map((n, i) => (
-          <Link
-            key={i}
-            to={n.route}
-            style={{
-              textDecoration: "none",
-              fontWeight:
-                location.pathname.toLowerCase() === n.route ? "bold" : "normal",
-            }}
-          >
-            {n.label}
-          </Link>
-        ))}
-      </div>
+      {loginData ? (
+        <>
+          <div className="navbar-container">
+            {navItems
+              .filter((n) => n.student === loginData?.is_student)
+              .map((n, i) => (
+                <Link
+                  key={i}
+                  to={n.route}
+                  style={{
+                    textDecoration: "none",
+                    fontWeight:
+                      location.pathname.toLowerCase() === n.route
+                        ? "bold"
+                        : "normal",
+                  }}
+                >
+                  {n.label}
+                </Link>
+              ))}
+          </div>
 
-      <img
-        onClick={() => navigate("/profile")}
-        className="pfp"
-        src={
-          loginData?.picture
-            ? import.meta.env.VITE_APIHOST + "/img/" + loginData.picture
-            : guestIcon
-        }
-      />
+          <img
+            onClick={() => navigate("/profile")}
+            className="pfp"
+            src={
+              loginData?.picture
+                ? import.meta.env.VITE_APIHOST + "/img/" + loginData.picture
+                : guestIcon
+            }
+          />
+        </>
+      ) : null}
     </header>
   );
 }
