@@ -19,6 +19,7 @@ import {
   buildPersonalForm,
   buildScheduleBody,
   initialPersonalInput,
+  PERSONAL_LINKS,
   validateEducation,
   validateExperience,
   validatePersonal,
@@ -414,6 +415,21 @@ function Step1({ stepInput, setStepInput, locked }) {
             >
               + Add Skill
             </button>
+          </div>
+
+          <p>Personal Links (optional)</p>
+          <div className="links-grid">
+            {PERSONAL_LINKS.map(({ key, label }) => (
+              <input
+                key={key}
+                placeholder={`${label} link`}
+                aria-label={`${label} link`}
+                value={stepInput[key]}
+                onChange={(e) =>
+                  setStepInput((si) => ({ ...si, [key]: e.target.value }))
+                }
+              />
+            ))}
           </div>
         </div>
         <div className="picture-change">

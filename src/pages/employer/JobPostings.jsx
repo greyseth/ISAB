@@ -6,7 +6,7 @@ import SuccessPopup from "../../popups/SuccessPopup";
 import SchedulePopup from "../../popups/SchedulePopup";
 import request from "../../util/api";
 import { WORK_TYPES } from "../accountsetup/helpers";
-import { formatDateTime, formatSalary } from "./helpers";
+import { formatDateTime, formatSalary, similarJobsWarning } from "./helpers";
 
 const popupSize = { width: "fit-content", minWidth: "0px" };
 
@@ -53,6 +53,7 @@ export default function JobPostings({ company, applications, onViewApplicants })
     return (
       <NewJobForm
         company={company}
+        jobs={jobs}
         onCancel={() => setCreating(false)}
         onCreated={() => {
           setCreating(false);
@@ -108,7 +109,7 @@ export default function JobPostings({ company, applications, onViewApplicants })
   );
 }
 
-function NewJobForm({ company, onCancel, onCreated }) {
+function NewJobForm({ company, jobs, onCancel, onCreated }) {
   const { setPopup } = useContext(PopupContext);
   const [form, setForm] = useState({
     role: "",
@@ -122,6 +123,9 @@ function NewJobForm({ company, onCancel, onCreated }) {
   const [schedule, setSchedule] = useState([]);
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  // warns (without blocking) when the company already has a similar job open
+  const roleWarning = similarJobsWarning(form.role, jobs);
 
   const showError = (title, msg) =>
     setPopup({ title, elements: <ErrorPopup params={{ msg }} />, ...popupSize });
@@ -212,6 +216,11 @@ function NewJobForm({ company, onCancel, onCreated }) {
           onChange={set("salary")}
         />
       </div>
+      {roleWarning ? (
+        <p className="role-warning" role="alert">
+          {roleWarning}
+        </p>
+      ) : null}
       <div className="form-row">
         <input placeholder="Location" aria-label="Location" value={form.location} onChange={set("location")} />
         <select aria-label="Type of work" value={form.work_type} onChange={set("work_type")}>

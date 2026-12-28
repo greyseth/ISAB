@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import request from "../util/api.js";
 import { useNavigate } from "react-router-dom";
+import {
+  DEFAULT_FILTERS,
+  SORT_OPTIONS,
+  WORK_TYPE_OPTIONS,
+  filterJobs,
+  filtersChanged,
+  sortJobs,
+  splitRecommended,
+} from "../util/jobFilters.js";
 
 function formatSalary(salary) {
   if (salary === null || salary === undefined || salary === "") {
@@ -39,6 +48,7 @@ function getSkills(skills) {
 export default function Explore() {
   const [jobs, setJobs] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [loading, setLoading] = useState(true);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState("");
@@ -119,6 +129,101 @@ export default function Explore() {
     }
 
     setApplyingJob(null);
+  }
+
+  const setFilter = (key) => (event) =>
+    setFilters((f) => ({ ...f, [key]: event.target.value }));
+
+  // work types and locations that exist in the loaded jobs (for the filter inputs)
+  const workTypes = [
+    ...new Set([
+      ...WORK_TYPE_OPTIONS,
+      ...jobs.map((job) => String(job.work_type ?? "").toLowerCase()).filter(Boolean),
+    ]),
+  ];
+  const locations = [...new Set(jobs.map((job) => job.location).filter(Boolean))];
+
+  const visibleJobs = sortJobs(filterJobs(jobs, filters), filters.sort);
+  const { recommended, others } = splitRecommended(visibleJobs);
+  const salaryRangeInvalid =
+    filters.minSalary !== "" &&
+    filters.maxSalary !== "" &&
+    Number(filters.minSalary) > Number(filters.maxSalary);
+
+  function renderJob(job) {
+    const skills = getSkills(job.skills);
+    const matched = Array.isArray(job.matched_skills) ? job.matched_skills : [];
+    const workingDays = parseInt(job.working_days);
+
+    return (
+      <article
+        className="explore-job-card"
+        key={job.id_job}
+        onClick={() => navigate(`/job/${job.id_job}`)}
+        style={{ cursor: "pointer" }}
+      >
+        <div className="explore-job-main">
+          <h3 className="explore-job-title">
+            {job.role}
+            {job.recommended ? (
+              <span className="explore-match">
+                {Math.round(job.match_score * 100)}% match
+              </span>
+            ) : null}
+          </h3>
+          <p className="explore-job-company">{job.company_name}</p>
+          <p className="explore-job-salary">{formatSalary(job.salary)}</p>
+
+          <div className="explore-job-tags">
+            {job.location && <span>{job.location}</span>}
+            {job.work_type && <span>{job.work_type}</span>}
+            {workingDays > 0 && (
+              <span>
+                {workingDays} day{workingDays > 1 ? "s" : ""} / week
+              </span>
+            )}
+          </div>
+
+          {skills.length > 0 && (
+            <div className="explore-job-skills">
+              {skills.map((skill) => (
+                <span
+                  key={skill}
+                  className={matched.includes(skill) ? "matched" : ""}
+                  title={matched.includes(skill) ? "You have this skill" : undefined}
+                >
+                  {skill}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <p className="explore-job-posted">
+            Posted on {formatPostedDate(job.date_created)}
+          </p>
+        </div>
+
+        <div className="explore-job-actions">
+          <button
+            type="button"
+            disabled={parseInt(job.has_applied) || applyingJob === job.id_job}
+            onClick={(event) => {
+              event.stopPropagation();
+
+              if (!parseInt(job.has_applied)) {
+                handleApply(job.id_job);
+              }
+            }}
+          >
+            {parseInt(job.has_applied)
+              ? "Already Applied"
+              : applyingJob === job.id_job
+                ? "Applying..."
+                : "Send Application"}
+          </button>
+        </div>
+      </article>
+    );
   }
 
   return (
@@ -288,6 +393,82 @@ export default function Explore() {
           color: #666;
         }
 
+        .explore-filters {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+          align-items: end;
+          gap: 0.75rem;
+          margin-bottom: 1rem;
+        }
+
+        .explore-filters label {
+          display: flex;
+          flex-direction: column;
+          gap: 0.25rem;
+          font-size: 0.78rem;
+          color: var(--primary-col);
+          font-weight: bold;
+        }
+
+        .explore-filters select,
+        .explore-filters input {
+          padding: 0.4rem 0.5rem;
+          font-size: 0.85rem;
+          font-weight: normal;
+        }
+
+        .explore-filters select {
+          background: white;
+          border: 2px solid var(--primary-col);
+          border-radius: 10px;
+        }
+
+        .explore-salary-range {
+          display: flex;
+          align-items: center;
+          gap: 0.4rem;
+        }
+
+        .explore-reset {
+          padding: 0.45rem 0.8rem;
+          font-size: 0.8rem;
+          font-weight: normal;
+          background: transparent;
+          color: var(--secondary-col);
+          border: 1px solid var(--secondary-col);
+        }
+
+        .explore-reset:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        .explore-section-sub {
+          margin: -0.4rem 0 0.75rem;
+          font-size: 0.82rem;
+          color: #666;
+        }
+
+        .explore-list-gap {
+          margin-bottom: 1.5rem;
+        }
+
+        .explore-match {
+          margin-left: 0.6rem;
+          padding: 0.15rem 0.5rem;
+          border-radius: 999px;
+          font-size: 0.72rem;
+          font-weight: normal;
+          vertical-align: middle;
+          color: white;
+          background: var(--secondary-col);
+        }
+
+        .explore-job-skills span.matched {
+          color: white;
+          background: var(--secondary-col);
+        }
+
         @media (max-width: 650px) {
           .explore-page {
             padding: 1rem;
@@ -323,82 +504,124 @@ export default function Explore() {
         </button>
       </form>
 
-      <h2 className="explore-heading">Open Job Positions</h2>
+      <div className="explore-filters">
+        <label>
+          Sort by
+          <select value={filters.sort} onChange={setFilter("sort")}>
+            {SORT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
 
+        <label>
+          Work type
+          <select value={filters.workType} onChange={setFilter("workType")}>
+            <option value="all">All types</option>
+            {workTypes.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          Location
+          <input
+            list="explore-locations"
+            placeholder="Any location"
+            value={filters.location}
+            onChange={setFilter("location")}
+          />
+          <datalist id="explore-locations">
+            {locations.map((l) => (
+              <option key={l} value={l} />
+            ))}
+          </datalist>
+        </label>
+
+        <label>
+          Salary range (IDR / month)
+          <div className="explore-salary-range">
+            <input
+              type="number"
+              min="0"
+              placeholder="Min"
+              aria-label="Minimum salary"
+              value={filters.minSalary}
+              onChange={setFilter("minSalary")}
+            />
+            <span>-</span>
+            <input
+              type="number"
+              min="0"
+              placeholder="Max"
+              aria-label="Maximum salary"
+              value={filters.maxSalary}
+              onChange={setFilter("maxSalary")}
+            />
+          </div>
+        </label>
+
+        <button
+          type="button"
+          className="explore-reset"
+          disabled={!filtersChanged(filters)}
+          onClick={() => setFilters(DEFAULT_FILTERS)}
+        >
+          Reset filters
+        </button>
+      </div>
+
+      {salaryRangeInvalid && (
+        <p className="explore-status explore-error">
+          The minimum salary is higher than the maximum.
+        </p>
+      )}
       {error && <p className="explore-status explore-error">{String(error)}</p>}
       {applicationMessage && (
         <p className="explore-status explore-success">{applicationMessage}</p>
       )}
 
-      <div className="explore-job-list">
-        {loading ? (
+      {loading ? (
+        <>
+          <h2 className="explore-heading">Open Job Positions</h2>
           <div className="explore-empty">Loading available jobs...</div>
-        ) : jobs.length > 0 ? (
-          jobs.map((job) => {
-            const skills = getSkills(job.skills);
-
-            return (
-              <article
-                className="explore-job-card"
-                key={job.id_job}
-                onClick={() => navigate(`/job/${job.id_job}`)}
-                style={{ cursor: "pointer" }}
-              >
-                <div className="explore-job-main">
-                  <h3 className="explore-job-title">{job.role}</h3>
-                  <p className="explore-job-company">{job.company_name}</p>
-                  <p className="explore-job-salary">
-                    {formatSalary(job.salary)}
-                  </p>
-
-                  <div className="explore-job-tags">
-                    {job.location && <span>{job.location}</span>}
-                    {job.work_type && <span>{job.work_type}</span>}
-                  </div>
-
-                  {skills.length > 0 && (
-                    <div className="explore-job-skills">
-                      {skills.map((skill) => (
-                        <span key={skill}>{skill}</span>
-                      ))}
-                    </div>
-                  )}
-
-                  <p className="explore-job-posted">
-                    Posted on {formatPostedDate(job.date_created)}
-                  </p>
-                </div>
-
-                <div className="explore-job-actions">
-                  <button
-                    type="button"
-                    disabled={
-                      parseInt(job.has_applied) || applyingJob === job.id_job
-                    }
-                    onClick={(event) => {
-                      event.stopPropagation();
-
-                      if (!parseInt(job.has_applied)) {
-                        handleApply(job.id_job);
-                      }
-                    }}
-                  >
-                    {parseInt(job.has_applied)
-                      ? "Already Applied"
-                      : applyingJob === job.id_job
-                        ? "Applying..."
-                        : "Send Application"}
-                  </button>
-                </div>
-              </article>
-            );
-          })
-        ) : (
+        </>
+      ) : visibleJobs.length < 1 ? (
+        <>
+          <h2 className="explore-heading">Open Job Positions</h2>
           <div className="explore-empty">
-            No jobs found. Try a different search.
+            {jobs.length > 0
+              ? "No jobs match your filters. Try changing or resetting them."
+              : "No jobs found. Try a different search."}
           </div>
-        )}
-      </div>
+        </>
+      ) : (
+        <>
+          {recommended.length > 0 && (
+            <>
+              <h2 className="explore-heading">Recommended for you</h2>
+              <p className="explore-section-sub">Based on the skills in your resume</p>
+              <div className="explore-job-list explore-list-gap">
+                {recommended.map(renderJob)}
+              </div>
+            </>
+          )}
+
+          {others.length > 0 && (
+            <>
+              <h2 className="explore-heading">
+                {recommended.length > 0 ? "All other jobs" : "Open Job Positions"}
+              </h2>
+              <div className="explore-job-list">{others.map(renderJob)}</div>
+            </>
+          )}
+        </>
+      )}
     </section>
   );
 }
