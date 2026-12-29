@@ -42,6 +42,31 @@ function validatePeriod(start, end, current, maxEndYear) {
 
 /* ------------------------------ step 1 ------------------------------ */
 
+// optional personal links (they are saved in the resume table)
+export const PERSONAL_LINKS = [
+  { key: "linkedin_url", label: "LinkedIn" },
+  { key: "x_url", label: "X" },
+  { key: "instagram_url", label: "Instagram" },
+  { key: "youtube_url", label: "YouTube" },
+  { key: "website_url", label: "Personal website" },
+];
+
+// "" -> "", "linkedin.com/in/me" -> "https://linkedin.com/in/me", not a link -> null
+export function normalizeLink(value) {
+  const link = value.trim();
+  if (!link) return "";
+
+  const withProtocol = /^https?:\/\//i.test(link) ? link : `https://${link}`;
+  try {
+    const url = new URL(withProtocol);
+    // "hello world" or "abc" are not links, a real one has a domain like "x.com"
+    if (!url.hostname.includes(".") || /\s/.test(link)) return null;
+    return withProtocol;
+  } catch {
+    return null;
+  }
+}
+
 export const initialPersonalInput = {
   email: "",
   date_of_birth: "",
@@ -51,6 +76,7 @@ export const initialPersonalInput = {
   picturePreview: undefined, // object URL used to show the chosen picture
   title: [],
   skill: [],
+  ...Object.fromEntries(PERSONAL_LINKS.map(({ key }) => [key, ""])),
 };
 
 export function validatePersonal(input) {
@@ -63,6 +89,10 @@ export function validatePersonal(input) {
   // the API can't save an empty title/skill list, so at least one of each is needed
   if (input.title.length < 1) return "Add at least one job title.";
   if (input.skill.length < 1) return "Add at least one skill.";
+
+  for (const { key, label } of PERSONAL_LINKS)
+    if (normalizeLink(input[key]) === null)
+      return `The ${label} link isn't a valid link.`;
   return null;
 }
 
@@ -76,6 +106,10 @@ export function buildPersonalForm(input) {
   form.append("title", JSON.stringify(input.title));
   form.append("skill", JSON.stringify(input.skill));
   if (input.picture) form.append("profile", input.picture);
+  PERSONAL_LINKS.forEach(({ key }) => {
+    const link = normalizeLink(input[key]);
+    if (link) form.append(key, link);
+  });
   return form;
 }
 

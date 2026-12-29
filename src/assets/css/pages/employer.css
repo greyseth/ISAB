@@ -320,3 +320,25 @@
     border-radius: 500px;
     object-fit: contain;
 }
+
+/* warning under the role field of the new job form */
+.employer-content .role-warning {
+    padding: 0.4rem 0.7rem;
+    border: 1px solid var(--contrast-col);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: #7a4a00;
+    background-color: #fff4e5;
+}
+
+.resume-popup .resume-link {
+    padding: 0.15rem 0.8rem;
+    font-size: 0.8rem;
+    border-radius: 100px;
+    color: white;
+    text-decoration: none;
+    background-color: var(--secondary-col);
+}
+.resume-popup .resume-link:hover {
+    background-color: var(--primary-col);
+}

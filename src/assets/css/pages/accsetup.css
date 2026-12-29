@@ -331,3 +331,10 @@
     color: var(--secondary-col);
     font-weight: bold;
 }
+
+/* step 1: personal links */
+.personal-details-container .links-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+}

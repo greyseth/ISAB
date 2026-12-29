@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import "../assets/css/pages/employer.css";
 import request from "../util/api";
 import { yearOf } from "../pages/employer/helpers";
+import { PERSONAL_LINKS } from "../pages/accountsetup/helpers";
 import accountIcon from "../assets/img/icons/icon_account.svg";
 
 // Shows the contact details and resume of an applicant.
@@ -63,6 +64,27 @@ export default function ResumePopup({ params }) {
             {resume.address ? <p>{resume.address}</p> : null}
             {resume.description ? <p>{resume.description}</p> : null}
           </section>
+
+          {PERSONAL_LINKS.some(({ key }) => /^https?:\/\//i.test(resume[key] ?? "")) ? (
+            <section>
+              <h3>Links</h3>
+              <div className="chip-row">
+                {PERSONAL_LINKS.filter(({ key }) => /^https?:\/\//i.test(resume[key] ?? "")).map(
+                  ({ key, label }) => (
+                    <a
+                      key={key}
+                      className="resume-link"
+                      href={resume[key]}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {label}
+                    </a>
+                  ),
+                )}
+              </div>
+            </section>
+          ) : null}
 
           <section>
             <h3>Education</h3>
